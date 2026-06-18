@@ -1,27 +1,51 @@
-import { unlinkSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import iconifyOffline from '../src/index';
+import { describe, expect, it, vi } from 'vitest';
+
+// In-memory icon fixture — no real filesystem needed
+const iconsData = {
+  prefix: 'test',
+  icons: {
+    'air-vent': { body: '<path d="M0 0h24v24H0z"/>' },
+    'check-square': { body: '<path d="M1 1h22v22H1z"/>' },
+  },
+};
+
+vi.mock('node:fs/promises', () => ({
+  stat: (path: string) => {
+    if (path.endsWith('@iconify-json') || path.endsWith('icons.json'))
+      return Promise.resolve({ isFile: () => true, isDirectory: () => true });
+    return Promise.reject(new Error(`ENOENT: ${path}`));
+  },
+  readdir: () => Promise.resolve(['test']),
+  readFile: (path: string) => {
+    if (path.endsWith('icons.json'))
+      return Promise.resolve(JSON.stringify(iconsData));
+    return Promise.reject(new Error(`ENOENT: ${path}`));
+  },
+}));
+
+const { default: iconifyOffline } = await import('../src/index');
 
 describe('vite-plugin-iconify-offline', () => {
-  it('should find icons in files globs', async () => {
-    const tempFile = 'temp-test-file.txt';
-    writeFileSync(tempFile, 'lucide-air-vent');
+  it('should find icons via file scan', async () => {
+    const plugin = iconifyOffline({ module: '@iconify/vue', files: ['**/*.txt'] });
+    (plugin as any).configResolved({ command: 'build' });
+    await plugin.buildStart.apply({});
 
-    const plugin = iconifyOffline({ module: '@iconify/vue', files: [tempFile] }) as any;
-    plugin.configResolved?.({ command: 'build' });
-    await plugin.buildStart.apply({ addWatchFile: () => {} }, [{}]);
-
-    const result = await plugin.load.handler('\0virtual:iconify-offline');
+    const result = await plugin.load.handler();
     expect(result).toContain('air-vent');
-
-    unlinkSync(tempFile);
+    expect(result).toContain('addIcon');
   });
 
   it('should handle additional icons', async () => {
-    const plugin = iconifyOffline({ module: '@iconify/vue', additional: ['lucide:check-square'] }) as any;
-    plugin.configResolved?.({ command: 'build' });
+    const plugin = iconifyOffline({
+      module: '@iconify/vue',
+      additional: ['test:check-square'],
+      files: [],
+    });
+    (plugin as any).configResolved({ command: 'build' });
 
-    const result = await plugin.load.handler('\0virtual:iconify-offline');
+    const result = await plugin.load.handler();
     expect(result).toContain('check-square');
+    expect(result).toContain('addIcon');
   });
 });

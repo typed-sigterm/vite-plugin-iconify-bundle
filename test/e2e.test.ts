@@ -41,6 +41,7 @@ describe('e2e', () => {
     expect(code).toContain('check'); // From additional
     expect(code).toContain('github'); // From index.ts (simple-icons)
     expect(code).toContain('figma'); // From additional (simple-icons)
+    expect(code).not.toContain('triangle-alert'); // Not used
 
     expect(code).toMatch(/addCollection|addIcon|Br\(|Iconify/);
   });

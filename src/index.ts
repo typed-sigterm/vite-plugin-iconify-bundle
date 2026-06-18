@@ -1,4 +1,4 @@
-import type { IconifyJSONIconsData } from '@iconify/types';
+import type { IconifyIcon, IconifyJSONIconsData, IconifyOptional } from '@iconify/types';
 import type { Plugin } from 'vite';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -156,25 +156,10 @@ export default function iconifyOffline(options: Options) {
           return `export function loadIcons() {}\n`;
 
         await initPromise;
-        let code = `import { addIcon } from "${module}";\n\n`;
-
-        for (const [collectionName] of usedIcons.entries()) {
-          const varName = `_${collectionName.replace(/-/g, '_')}`;
-          code += `import ${varName} from "@iconify-json/${collectionName}/icons.json";\n`;
-        }
-
-        code += `\nexport function loadIcons() {\n`;
+        let code = `import { addIcon } from "${module}";\n\nexport function loadIcons() {\n`;
 
         for (const [collectionName, icons] of usedIcons.entries()) {
-          const varName = `_${collectionName.replace(/-/g, '_')}`;
           const full = collections.get(collectionName)!;
-          code += `  const ref_${varName} = {\n`;
-          if (full.width)
-            code += `    width: ${full.width},\n`;
-          if (full.height)
-            code += `    height: ${full.height},\n`;
-          code += `  };\n`;
-
           const queue = Array.from(icons);
           const added = new Set<string>();
 
@@ -184,29 +169,36 @@ export default function iconifyOffline(options: Options) {
               continue;
             added.add(name);
 
+            // Resolve alias chain: find the base icon, then merge alias overrides
             let current = name;
-            const pieces: string[] = [];
-            let isValid = false;
-
+            let icon: IconifyIcon | undefined;
+            const aliasOverrides: IconifyOptional[] = [];
             while (current) {
               if (full.icons && full.icons[current]) {
-                pieces.push(`...${varName}.icons["${current}"]`);
-                isValid = true;
+                icon = full.icons[current]!;
                 break;
               } else if (full.aliases && full.aliases[current]) {
-                pieces.push(`...${varName}.aliases["${current}"]`);
-                const parent = full.aliases![current]!.parent;
+                const { parent, ...overrides } = full.aliases[current]!;
+                aliasOverrides.push(overrides);
                 current = parent;
               } else {
                 break;
               }
             }
 
-            if (isValid) {
-              pieces.reverse();
-              const safeName = name.replace(/[^a-z0-9]/gi, '_');
-              code += `  const data_${varName}_${safeName} = { ...ref_${varName}, ${pieces.join(', ')} };\n`;
-              code += `  addIcon("${collectionName}:${name}", data_${varName}_${safeName});\n`;
+            if (icon) {
+              // Start with collection defaults, then merge icon + alias overrides (outermost wins)
+              const merged = {} as IconifyIcon;
+              if (full.width)
+                merged.width = full.width;
+              if (full.height)
+                merged.height = full.height;
+              Object.assign(merged, icon);
+              for (let i = aliasOverrides.length - 1; i >= 0; i--)
+                Object.assign(merged, aliasOverrides[i]);
+
+              const data = JSON.stringify(merged);
+              code += `  addIcon(${JSON.stringify(`${collectionName}:${name}`)}, ${data});\n`;
             }
           }
         }
