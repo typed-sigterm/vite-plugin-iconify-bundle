@@ -1,7 +1,7 @@
 {
   "name": "vite-plugin-iconify-bundle",
   "type": "module",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "On-demand bundle Iconify icons to the client.",
   "author": "Typed SIGTERM",
   "license": "MIT",
