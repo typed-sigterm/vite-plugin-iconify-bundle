@@ -1,13 +1,17 @@
-# vite-plugin-iconify-offline ![Latest version](https://img.shields.io/github/v/release/typed-sigterm/vite-plugin-iconify-offline) ![License](https://img.shields.io/github/license/typed-sigterm/vite-plugin-iconify-offline) ![OSS Lifecycle](https://img.shields.io/osslifecycle?file_url=https%3A%2F%2Fraw.githubusercontent.com%2Ftyped-sigterm%2Fvite-plugin-iconify-offline%2Fmain%2FOSSMETADATA) [![GitHub Stars](https://img.shields.io/github/stars/typed-sigterm/vite-plugin-iconify-offline)](https://github.com/typed-sigterm/vite-plugin-iconify-offline)
+# vite-plugin-iconify-bundle ![Latest version](https://img.shields.io/github/v/release/typed-sigterm/vite-plugin-iconify-bundle) ![License](https://img.shields.io/github/license/typed-sigterm/vite-plugin-iconify-bundle) ![OSS Lifecycle](https://img.shields.io/osslifecycle?file_url=https%3A%2F%2Fraw.githubusercontent.com%2Ftyped-sigterm%2Fvite-plugin-iconify-bundle%2Fmain%2FOSSMETADATA) [![GitHub Stars](https://img.shields.io/github/stars/typed-sigterm/vite-plugin-iconify-bundle)](https://github.com/typed-sigterm/vite-plugin-iconify-bundle)
 
 On-demand bundle Iconify icons to the client.
 
 Originally developed to fix [nuxt/ui#5242](https://github.com/nuxt/ui/issues/5242), and the implementation is based on the idea from [@adamrybak](https://github.com/nuxt/ui/issues/5242#issuecomment-3713093172).
 
+> [!TIP]
+>
+> If you're using Nuxt UI, this workaround has been [merged](https://github.com/nuxt/icon/pull/506) into Nuxt Icon v2.3.0.
+
 ## Installation
 
 ```bash
-npm install -D vite-plugin-iconify-offline
+npm install -D vite-plugin-iconify-bundle
 ```
 
 ## Usage
@@ -16,7 +20,7 @@ npm install -D vite-plugin-iconify-offline
 
     ```ts
     import { defineConfig } from 'vite';
-    import iconifyOffline from 'vite-plugin-iconify-offline';
+    import iconifyOffline from 'vite-plugin-iconify-bundle';
 
     export default defineConfig({
       plugins: [
@@ -33,7 +37,7 @@ npm install -D vite-plugin-iconify-offline
     ```json
     {
       "compilerOptions": {
-        "types": ["vite-plugin-iconify-offline/client"]
+        "types": ["vite-plugin-iconify-bundle/client"]
       }
     }
     ```
@@ -47,7 +51,7 @@ npm install -D vite-plugin-iconify-offline
 4. Initialize in `main.ts`
 
     ```ts
-    import { loadIcons } from 'virtual:iconify-offline';
+    import { loadIcons } from 'virtual:iconify-bundle';
     
     loadIcons();
     ```
